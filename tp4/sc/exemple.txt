@@ -1,0 +1,180 @@
+{
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "id": "57dcc54d",
+      "metadata": {
+
+      },
+      "source": [
+        "# Exemple selection des Sequences"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 4,
+      "id": "4539e2b7",
+      "metadata": {
+
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Input file does not exist!\n"
+          ]
+        }
+      ],
+      "source": [
+        "import os\n",
+        "\n",
+        "# Path to your FASTA file\n",
+        "fasta_file = r\"C:\\path\\RF01852.fa\"\n",
+        "output_file = r\"C:\\path\\RF01852_300.fa\"\n",
+        "\n",
+        "max_sequences = 300\n",
+        "sequence_counter = 0\n",
+        "\n",
+        "# Check if input file exists\n",
+        "if not os.path.isfile(fasta_file):\n",
+        "    print(\"Input file does not exist!\")\n",
+        "else:\n",
+        "    with open(fasta_file, 'r') as infile, open(output_file, 'w') as outfile:\n",
+        "        write_sequence = False\n",
+        "        for line in infile:\n",
+        "            if line.startswith('\u003E'):\n",
+        "                sequence_counter += 1\n",
+        "                if sequence_counter \u003E max_sequences:\n",
+        "                    break\n",
+        "                write_sequence = True\n",
+        "            if write_sequence:\n",
+        "                outfile.write(line)\n",
+        "    \n",
+        "    print(f\"First {sequence_counter-1} sequences written to {output_file}\")\n"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "3d26eacb",
+      "metadata": {
+
+      },
+      "source": [
+        "## Exemple (Alignement par Clustal O)"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 1,
+      "id": "9ea7befa",
+      "metadata": {
+
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Job ID: clustalo-R20251117-075440-0229-82362365-p1m\n",
+            "Status: RUNNING\n",
+            "Status: FINISHED\n",
+            "\n",
+            "===== MULTIPLE SEQUENCE ALIGNMENT =====\n",
+            "\n",
+            "\u003Eseq1\n",
+            "---ACGTACGTACGTcggt\n",
+            "\u003Eseq2\n",
+            "---ACGTCGTTACGT----\n",
+            "\u003Eseq3\n",
+            "aacACGTTCGTACGA----\n",
+            "\n"
+          ]
+        }
+      ],
+      "source": [
+        "import requests\n",
+        "import time\n",
+        "import xml.etree.ElementTree as ET\n",
+        "\n",
+        "# Remplacer par les sequences recuperes\n",
+        "sequences = \"\"\"\n",
+        "\u003Eseq1\n",
+        "ACGTACGTACGTcggt\n",
+        "\u003Eseq2\n",
+        "ACGTCGTTACGT\n",
+        "\u003Eseq3\n",
+        "aacACGTTCGTACGA\n",
+        "\"\"\"\n",
+        "\n",
+        "# Submit job\n",
+        "run_url = \"https://www.ebi.ac.uk/Tools/services/rest/clustalo/run/\"\n",
+        "\n",
+        "payload = {\n",
+        "    \"sequence\": sequences,\n",
+        "    \"outfmt\": \"fa\",\n",
+        "    \"email\": \"email@example.com\"     \n",
+        "}\n",
+        "\n",
+        "response = requests.post(run_url, data=payload).text.strip()\n",
+        "\n",
+        "# Check if the response is an error XML\n",
+        "if response.startswith(\"\u003C?xml\"):\n",
+        "    root = ET.fromstring(response)\n",
+        "    msg = root.find(\"description\").text\n",
+        "    raise Exception(\"API error: \" + msg)\n",
+        "\n",
+        "job_id = response\n",
+        "print(\"Job ID:\", job_id)\n",
+        "\n",
+        "# Check status\n",
+        "status_url = f\"https://www.ebi.ac.uk/Tools/services/rest/clustalo/status/{job_id}\"\n",
+        "\n",
+        "while True:\n",
+        "    status = requests.get(status_url).text.strip()\n",
+        "\n",
+        "    if status.startswith(\"\u003C?xml\"):\n",
+        "        root = ET.fromstring(status)\n",
+        "        msg = root.find(\"description\").text\n",
+        "        raise Exception(\"API error (status): \" + msg)\n",
+        "\n",
+        "    print(\"Status:\", status)\n",
+        "\n",
+        "    if status == \"FINISHED\":\n",
+        "        break\n",
+        "    elif status in [\"ERROR\", \"NOT_FOUND\"]:\n",
+        "        raise Exception(\"Job failed: \" + status)\n",
+        "    \n",
+        "    time.sleep(3)\n",
+        "\n",
+        "# Retrieve results\n",
+        "result_url = f\"https://www.ebi.ac.uk/Tools/services/rest/clustalo/result/{job_id}/aln-fasta\"\n",
+        "alignment = requests.get(result_url).text\n",
+        "\n",
+        "print(\"\\n===== MULTIPLE SEQUENCE ALIGNMENT =====\\n\")\n",
+        "print(alignment)"
+      ]
+    }
+  ],
+  "metadata": {
+    "kernelspec": {
+      "display_name": "Python 3 (ipykernel)",
+      "language": "python",
+      "name": "python3"
+    },
+    "language_info": {
+      "codemirror_mode": {
+        "name": "ipython",
+        "version": 3
+      },
+      "file_extension": ".py",
+      "mimetype": "text/x-python",
+      "name": "python",
+      "nbconvert_exporter": "python",
+      "pygments_lexer": "ipython3",
+      "version": "3.9.13"
+    }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 5
+}

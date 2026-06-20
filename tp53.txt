@@ -1,0 +1,21 @@
+
+Numéro d’accession	        MH011443.1
+Identifiant GenInfo (GI)	1472901969
+Longueur de la séquence	        123 bases
+Type de molécule	        ADN génomique
+Forme physique	Linéaire
+Séquence d’ARN messager	Not available 
+Traduction protéique (CDS)	WVDSTPPPGTRVRAVAIYKQSQHMTEVVRRCPHHERCSDSD
+
+
+
+Numéro d’accession	NC_000017.11
+Longueur de la séquence	83,257,441 bases
+Pourcentage d’identité	99.19%
+
+
+Numéro d’accession	SP:Q9D226 (Keratin-associated protein 5-3, Mus musculus)
+Longueur de la séquence	196 bases
+Pourcentage d’identité	43.9%
+
+Contrairement à BLAST, FastA a identifié une protéine de souris avec une identité plus faible. Cela peut être dû à la petite taille de la séquence et aux différences dans les algorithmes utilisés. FastA est plus sensible aux alignements locaux, ce qui peut expliquer la divergence.
